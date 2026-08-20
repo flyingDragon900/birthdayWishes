@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Anjali!</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden; /* Prevent scrolling during the game */
+            font-family: 'Poppins', sans-serif;
+            background-color: #fce7f3; /* Tailwind pink-100 */
+        }
+        
+        .title-font {
+            font-family: 'Fredoka One', cursive;
+        }
+
+        /* The moving button */
+        #catch-btn {
+            position: absolute;
+            transition: top 0.2s ease-out, left 0.2s ease-out, transform 0.1s;
+            z-index: 50;
+        }
+
+        #catch-btn:active {
+            transform: scale(0.9);
+        }
+
+        /* Screen transition animations */
+        .fade-out {
+            animation: fadeOut 1s forwards;
+        }
+        .fade-in {
+            animation: fadeIn 1.5s forwards;
+        }
+
+        @keyframes fadeOut {
+            to { opacity: 0; visibility: hidden; }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Confetti styles */
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #f00;
+            opacity: 0.7;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-100vh) rotate(0deg); }
+            100% { transform: translateY(100vh) rotate(360deg); }
+        }
+
+        /* Heartbeat animation for the final screen */
+        .heartbeat {
+            animation: beat 1s infinite alternate;
+        }
+        @keyframes beat {
+            to { transform: scale(1.1); }
+        }
+
+        /* Balloon Animation */
+        .balloon {
+            position: absolute;
+            bottom: -150px;
+            animation: floatUp 10s ease-in-out infinite;
+            opacity: 0.8;
+            z-index: 10;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(-5deg); }
+            50% { transform: translateY(-50vh) rotate(5deg); }
+            100% { transform: translateY(-120vh) rotate(-5deg); }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-pink-200 to-purple-300 h-screen w-screen selection:bg-pink-400 selection:text-white">
+
+    <!-- GAME SCREEN -->
+    <div id="game-screen" class="relative w-full h-full flex items-center justify-center">
+        
+        <div class="absolute top-10 text-center w-full pointer-events-none">
+            <h1 class="text-3xl md:text-5xl title-font text-purple-700 drop-shadow-md px-4">
+                Hey Anjali! Got a surprise for you! 🎁
+            </h1>
+            <p class="text-purple-600 font-semibold mt-2 text-lg">
+                But first... you gotta catch the button!
+            </p>
+            <!-- click counter removed -->
+        </div>
+
+        <button id="catch-btn" class="bg-gradient-to-r from-pink-500 to-purple-500 text-white font-bold py-4 px-8 rounded-full shadow-xl hover:shadow-2xl text-lg title-font transform hover:scale-105 border-4 border-white">
+            Click Me!
+        </button>
+    </div>
+
+    <!-- MAIN SCREEN (Hidden initially) -->
+    <div id="main-screen" class="hidden absolute inset-0 w-full h-full flex flex-col items-center justify-center p-6 bg-gradient-to-tr from-purple-100 via-pink-100 to-yellow-100 z-40 overflow-y-auto">
+        
+        <!-- Confetti Container -->
+        <div id="confetti-container" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+
+        <!-- Content Box -->
+        <div class="relative bg-white/60 backdrop-blur-md p-8 md:p-12 rounded-3xl shadow-2xl max-w-3xl text-center border border-white z-50">
+            <h1 class="text-5xl md:text-7xl title-font text-transparent bg-clip-text bg-gradient-to-r from-pink-600 to-purple-600 mb-4 heartbeat inline-block">
+                Happy Birthday, Anjali! 🎉
+            </h1>
+            
+            <h2 class="text-2xl md:text-3xl font-semibold text-purple-700 mb-6">
+                To my absolute favorite <span class="italic bg-yellow-200 px-2 rounded-md transform -rotate-2 inline-block">Sehpathi</span>...
+            </h2>
+            
+            <p class="text-lg md:text-xl text-gray-700 leading-relaxed mb-6 font-medium">
+                From surviving boring lectures to sharing inside jokes that nobody else understands, being your classmate has been one of the best adventures. You're not just a peer; you're a true partner in crime! 
+            </p>
+            
+            <p class="text-lg md:text-xl text-gray-700 leading-relaxed mb-8 font-medium">
+                May your birthday be as crazy, beautiful, and wonderful as you are. Keep shining, keep smiling, and please never lose that chaotic energy. Here's to more memories, more laughs, and surviving many more classes together! 🥂🎂
+            </p>
+
+            <div class="flex justify-center space-x-4">
+                <span class="text-4xl">🍰</span>
+                <span class="text-4xl">🎁</span>
+                <span class="text-4xl">🎈</span>
+            </div>
+            
+            <p class="mt-8 text-pink-600 font-bold text-xl font-handwriting">
+                With lots of love ❤️
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Game variables
+        const maxClicks = 19;
+        let currentClicks = 0;
+
+        // Elements
+        const catchBtn = document.getElementById('catch-btn');
+        const gameScreen = document.getElementById('game-screen');
+        const mainScreen = document.getElementById('main-screen');
+        const confettiContainer = document.getElementById('confetti-container');
+
+        // Funny messages array
+        const funnyMessages = [
+            "Too slow, Anjali! 😂",
+            "Is that all you got?",
+            "Come on, Sehpathi, try harder!",
+            "My grandma clicks faster! 🐢",
+            "Oop, missed me! 😜",
+            "Still holding onto those brain cells?",
+            "Are you even trying?",
+            "Catch me if you can! 🏃‍♀️",
+            "Getting tired yet?",
+            "You're gonna be a year older before you catch this! 🎂",
+            "Wow, you really want this, don't you?",
+            "Just give up! 🏳️",
+            "Okay, okay, I'm getting dizzy 😵‍💫",
+            "Almost there... SIKE! 🤪",
+            "Your reflexes are like a turtle! 🐢",
+            "Just 4 more! Kidding, maybe?",
+            "Okay, this is getting ridiculous.",
+            "Fine, you win... almost! 🤏",
+            "Wait for it... ⏳",
+            "Click me for the magic! ✨"
+        ];
+
+        // Move button to a random position
+        function moveButton() {
+            // Get dimensions of the window and the button
+            const windowWidth = window.innerWidth;
+            const windowHeight = window.innerHeight;
+            const btnWidth = catchBtn.offsetWidth;
+            const btnHeight = catchBtn.offsetHeight;
+
+            // Calculate max safe boundaries
+            const maxX = windowWidth - btnWidth - 40; // 40px padding
+            const maxY = windowHeight - btnHeight - 40; 
+
+            // Generate random coordinates (ensure they stay positive and within bounds)
+            const randomX = Math.max(20, Math.floor(Math.random() * maxX));
+            const randomY = Math.max(100, Math.floor(Math.random() * maxY)); // offset top so it doesn't cover title
+
+            // Apply new position
+            catchBtn.style.left = `${randomX}px`;
+            catchBtn.style.top = `${randomY}px`;
+        }
+
+        // Handle the button click event
+        catchBtn.addEventListener('click', () => {
+            currentClicks++;
+            
+            if (currentClicks < maxClicks) {
+                // Update text and move
+                catchBtn.innerText = funnyMessages[currentClicks];
+                
+                // Add a little pop effect
+                catchBtn.style.transform = 'scale(1.1)';
+                setTimeout(() => catchBtn.style.transform = 'scale(1)', 100);
+
+                moveButton();
+            } 
+            else if (currentClicks === maxClicks) {
+                // The final click to trigger the transition
+                catchBtn.innerText = `YAY! YOU DID IT IN ${maxClicks} CLICKS! 🎉`;
+                
+                setTimeout(() => {
+                    transitionToMainScreen();
+                }, 1000); // Give a bit more time to read the final message
+            }
+        });
+
+        // For extra annoyance on desktop, make it move sometimes just on hover
+        catchBtn.addEventListener('mouseenter', () => {
+            // 30% chance to run away just on hover (unless it's the last few clicks)
+            if (Math.random() > 0.7 && currentClicks < maxClicks - 3) {
+                moveButton();
+            }
+        });
+
+        // Transition to the main birthday screen
+        function transitionToMainScreen() {
+            gameScreen.classList.add('fade-out');
+            
+            setTimeout(() => {
+                gameScreen.classList.add('hidden');
+                mainScreen.classList.remove('hidden');
+                mainScreen.classList.add('fade-in');
+                
+                startCelebration();
+            }, 1000); // Wait for fade out
+        }
+
+        // Create Confetti
+        function createConfetti() {
+            const colors = ['#f43f5e', '#a855f7', '#fbbf24', '#3b82f6', '#10b981'];
+            
+            for (let i = 0; i < 100; i++) {
+                const conf = document.createElement('div');
+                conf.classList.add('confetti');
+                
+                // Random properties
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                const left = Math.random() * 100; // 0 to 100 vw
+                const animationDuration = Math.random() * 3 + 2; // 2 to 5 seconds
+                const animationDelay = Math.random() * 5; // 0 to 5 seconds delay
+                
+                conf.style.backgroundColor = color;
+                conf.style.left = `${left}vw`;
+                conf.style.animationDuration = `${animationDuration}s`;
+                conf.style.animationDelay = `${animationDelay}s`;
+                
+                // Random shapes (circles or squares)
+                if (Math.random() > 0.5) {
+                    conf.style.borderRadius = '50%';
+                }
+
+                confettiContainer.appendChild(conf);
+            }
+        }
+
+        // Create background balloons
+        function createBalloons() {
+            const colors = ['bg-pink-400', 'bg-purple-400', 'bg-yellow-300', 'bg-blue-300'];
+            for(let i=0; i<8; i++) {
+                const balloon = document.createElement('div');
+                const colorClass = colors[Math.floor(Math.random() * colors.length)];
+                balloon.className = `balloon w-16 h-20 rounded-full ${colorClass} opacity-60 absolute`;
+                
+                // Random positions and speeds
+                balloon.style.left = `${Math.random() * 90}vw`;
+                balloon.style.animationDuration = `${Math.random() * 5 + 8}s`;
+                balloon.style.animationDelay = `${Math.random() * 5}s`;
+                
+                // String for the balloon
+                const string = document.createElement('div');
+                string.className = 'w-0.5 h-12 bg-gray-300 absolute left-1/2 -bottom-10 transform -translate-x-1/2';
+                balloon.appendChild(string);
+                
+                mainScreen.appendChild(balloon);
+            }
+        }
+
+        function startCelebration() {
+            createConfetti();
+            createBalloons();
+        }
+
+        // Initialize first position so it isn't statically centered
+        window.onload = () => {
+            // Keep button in center initially to tempt the user
+            setTimeout(() => {
+                 catchBtn.style.position = 'absolute';
+            }, 100);
+        };
+    </script>
+</body>
+</html>
